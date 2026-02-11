@@ -1,0 +1,31 @@
+{
+  "0": {
+    "name": "Default",
+    "reference_audio": null,
+    "alpha": 0.7,
+    "beta": 0.85,
+    "diffusion_steps": 5,
+    "embedding_scale": 1.0
+  },
+  "1": {
+    "name": "Soft / Calm",
+    "alpha": 0.8,
+    "beta": 0.95,
+    "diffusion_steps": 3,
+    "embedding_scale": 0.7
+  },
+  "2": {
+    "name": "Expressive",
+    "alpha": 0.5,
+    "beta": 0.75,
+    "diffusion_steps": 8,
+    "embedding_scale": 1.5
+  },
+  "3": {
+    "name": "Dramatic",
+    "alpha": 0.3,
+    "beta": 1.05,
+    "diffusion_steps": 10,
+    "embedding_scale": 2.0
+  }
+}

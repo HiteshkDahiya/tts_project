@@ -1,0 +1,83 @@
+# StyleTTS2 Configuration File
+# This is a template - adjust based on your model
+
+model_params:
+  # Text encoder settings
+  text_encoder:
+    n_vocab: 178  # Vocabulary size
+    dim: 512      # Hidden dimension
+    n_layers: 6   # Number of layers
+    n_heads: 8    # Number of attention heads
+  
+  # Style encoder settings
+  style_encoder:
+    dim: 512
+    n_layers: 6
+    n_heads: 8
+  
+  # Decoder settings
+  decoder:
+    dim: 512
+    n_layers: 12
+    n_heads: 8
+    kernel_size: 5
+  
+  # Diffusion settings
+  diffusion:
+    beta_min: 0.05
+    beta_max: 20.0
+    n_timesteps: 1000
+  
+  # Speaker embedding
+  speaker_embedding:
+    dim: 256
+    n_speakers: 10  # Adjust based on your model
+
+# Audio settings
+audio:
+  sample_rate: 24000
+  hop_length: 256
+  win_length: 1024
+  n_fft: 1024
+  n_mels: 80
+  
+# Training settings (if you plan to fine-tune)
+training:
+  batch_size: 16
+  learning_rate: 0.0001
+  epochs: 100
+  save_interval: 10
+  
+# Inference settings
+inference:
+  default_alpha: 0.3
+  default_beta: 0.7
+  default_diffusion_steps: 5
+  default_embedding_scale: 1.0
+  max_text_length: 1000
+  
+# Voice presets
+voice_presets:
+  - id: 0
+    name: "Default Voice"
+    description: "Neutral, balanced voice"
+    alpha: 0.3
+    beta: 0.7
+    
+  - id: 1
+    name: "Expressive Voice"
+    description: "More emotional and varied"
+    alpha: 0.5
+    beta: 0.9
+    
+  - id: 2
+    name: "Calm Voice"
+    description: "Soft and soothing"
+    alpha: 0.2
+    beta: 0.5
+    
+  - id: 3
+    name: "Energetic Voice"
+    description: "Upbeat and dynamic"
+    alpha: 0.6
+    beta: 0.8

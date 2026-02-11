@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleTTS2 - Advanced Text to Speech</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>🎙️ StyleTTS2</h1>
+                <p class="tagline">Advanced Neural Text-to-Speech System</p>
+            </div>           
+            <div class="status" id="status">
+                <span class="status-dot"></span>
+                <span id="status-text">Ready</span>
+            </div>
+        </header>
+
+        <main>
+            <div class="tabs">
+                <button class="tab-button active" data-tab="synthesize">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v20M17 7H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    Text to Speech
+                </button>
+            
+                <button class="tab-button" data-tab="clone">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 6v6l4 2"></path>
+                    </svg>
+                    Voice Cloning
+                </button>
+            
+                <button class="tab-button" data-tab="qa">
+                    📞 Call
+                </button>
+            
+                <!-- Language select at the end -->
+                <select id="language-select">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                </select>
+            </div>
+            
+
+            <!-- Text to Speech Tab -->
+            <div id="synthesize-tab" class="tab-content active">
+                <div class="card">
+                    <h2>Generate Speech from Text</h2>
+                    
+                    <div class="form-group">
+                        <label for="text-input">Enter Text</label>
+                        <textarea 
+                            id="text-input" 
+                            placeholder="Type or paste your text here... (e.g., 'Hello! Welcome to StyleTTS2, an advanced text-to-speech system.')"
+                            rows="6"
+                        ></textarea>
+                        <div class="char-count">
+                            <span id="char-count">0</span> characters
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="voice-select">Voice Preset</label>
+                        <select id="voice-select">
+                            <option value="0">Default / Natural</option>
+                            <option value="1">Soft / Calm</option>
+                            <option value="2">Expressive</option>
+                            <option value="3">Dramatic</option>
+                        </select>
+                    </div>
+
+                    <div class="parameters">
+                        <h3>Voice Parameters</h3>
+                        <p class="params-description">Fine-tune the voice characteristics</p>
+                        
+                        <div class="param-group">
+                            <label for="alpha-slider">
+                                Timbre (Alpha): <span id="alpha-value">0.3</span>
+                            </label>
+                            <input 
+                                type="range" 
+                                id="alpha-slider" 
+                                min="0.1" 
+                                max="1" 
+                                step="0.1" 
+                                value="0.3"
+                                class="slider"
+                            >
+                            <p class="param-hint">Controls voice timbre characteristics</p>
+                        </div>
+
+                        <div class="param-group">
+                            <label for="beta-slider">
+                                Prosody (Beta): <span id="beta-value">0.7</span>
+                            </label>
+                            <input 
+                                type="range" 
+                                id="beta-slider" 
+                                min="0.1" 
+                                max="1.5" 
+                                step="0.1" 
+                                value="0.7"
+                                class="slider"
+                            >
+                            <p class="param-hint">Controls speech rhythm and intonation</p>
+                        </div>
+
+                        <div class="param-group">
+                            <label for="steps-slider">
+                                Quality (Diffusion Steps): <span id="steps-value">5</span>
+                            </label>
+                            <input 
+                                type="range" 
+                                id="steps-slider" 
+                                min="3" 
+                                max="50" 
+                                step="1" 
+                                value="5"
+                                class="slider"
+                            >
+                            <p class="param-hint">Higher values = better quality but slower generation</p>
+                        </div>
+
+                        <div class="param-group">
+                            <label for="embedding-slider">
+                                Speaker Embedding Scale: <span id="embedding-value">1.0</span>
+                            </label>
+                            <input 
+                                type="range" 
+                                id="embedding-slider" 
+                                min="0.5" 
+                                max="3.0" 
+                                step="0.1" 
+                                value="1.0"
+                                class="slider"
+                            >
+                            <p class="param-hint">Adjusts speaker identity strength</p>
+                        </div>
+                    </div>
+
+                    <button id="generate-btn" class="btn btn-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                        Generate Speech
+                    </button>
+                </div>
+
+                <div id="result-container" class="card result-card" style="display: none;">
+                    <h3>Generated Audio</h3>
+                    <audio id="audio-player" controls></audio>
+                    <div class="result-actions">
+                        <button id="download-btn" class="btn btn-secondary">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Download
+                        </button>
+                        <div class="audio-info">
+                            <span id="duration-info"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voice Cloning Tab -->
+            <div id="clone-tab" class="tab-content">
+                <div class="card">
+                    <h2>Clone Voice from Reference</h2>
+                    
+                    <div class="form-group">
+                        <label for="clone-text-input">Enter Text</label>
+                        <textarea 
+                            id="clone-text-input" 
+                            placeholder="Enter the text you want to synthesize with the cloned voice..."
+                            rows="4"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reference-audio">Reference Audio</label>
+                        <div class="file-upload-container">
+                            <input 
+                                type="file" 
+                                id="reference-audio" 
+                                accept="audio/*"
+                                class="file-input"
+                            >
+                            <label for="reference-audio" class="file-label">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                <span id="file-name">Choose audio file...</span>
+                            </label>
+                        </div>
+                        <p class="param-hint">Upload a clear audio sample (WAV, MP3) of the voice you want to clone</p>
+                    </div>
+
+                    <div class="parameters">
+                        <h3>Cloning Parameters</h3>
+                        
+                        <div class="param-group">
+                            <label for="clone-alpha-slider">
+                                Timbre (Alpha): <span id="clone-alpha-value">0.3</span>
+                            </label>
+                            <input 
+                                type="range" 
+                                id="clone-alpha-slider" 
+                                min="0" 
+                                max="1" 
+                                step="0.1" 
+                                value="0.3"
+                                class="slider"
+                            >
+                        </div>
+
+                        <div class="param-group">
+                            <label for="clone-beta-slider">
+                                Prosody (Beta): <span id="clone-beta-value">0.7</span>
+                            </label>
+                            <input 
+                                type="range" 
+                                id="clone-beta-slider" 
+                                min="0" 
+                                max="1" 
+                                step="0.1" 
+                                value="0.7"
+                                class="slider"
+                            >
+                        </div>
+                    </div>
+
+                    <button id="clone-btn" class="btn btn-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                        Clone Voice
+                    </button>
+                </div>
+
+                <div id="clone-result-container" class="card result-card" style="display: none;">
+                    <h3>Cloned Voice Audio</h3>
+                    <audio id="clone-audio-player" controls></audio>
+                    <div class="result-actions">
+                        <button id="clone-download-btn" class="btn btn-secondary">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Download
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Q&A Tab -->
+            <div id="qa-tab" class="tab-content">
+                <div class="card">
+                    <h2>Ask Me Anything About TTS</h2>
+                    <div class="call-controls" style="margin-top: 30px; padding-bottom: 20px;">
+                        <button id="call-btn" class="btn btn-primary">📞 Call</button>
+                        <button id="end-btn" class="btn btn-danger" disabled>❌ End</button>
+                        <p id="voice-status"></p>
+                    </div>
+                </div>
+
+                <div id="qa-result-container" class="card result-card" style="display: none;">
+                    <h3>Answer</h3>
+                    <div id="answer-text" style="padding: 1rem; background: var(--background); border-radius: var(--radius); margin-bottom: 1rem;">
+                    </div>
+                    <audio id="qa-audio-player" controls></audio>
+                    <div class="result-actions">
+                        <button id="qa-download-btn" class="btn btn-secondary">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Download
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Conversation History -->
+                <div class="card" style="margin-top: 2rem;">
+                    <h3>Conversation History</h3>
+                    <div id="conversation-history" style="max-height: 400px; overflow-y: auto;">
+                        <p style="color: var(--text-muted); text-align: center; padding: 2rem;">
+                            No questions asked yet. Try asking something!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by StyleTTS2 | Advanced Neural TTS</p>
+        </footer>
+    </div>
+
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+        <p>Generating audio...</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
